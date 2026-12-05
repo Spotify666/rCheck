@@ -238,6 +238,7 @@ const MUST = [['indian', 'Indian toilet seen', 'yes'], ['short', "Claude's picks
 const DEFAULT = { q: '', sort: 'best', must: [], areas: [], bhk: [], rent: 0, posted: 0, from: '', to: '', coll: '', fmt: 'msg' };
 let S = load();
 if (![0, 7, 3].includes(S.posted)) S.posted = 0;
+S.areas = (S.areas || []).filter(a => AREAS.includes(a));
 const picked = new Set();
 
 function load() {
