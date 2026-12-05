@@ -153,16 +153,25 @@ body.noscroll { overflow: hidden; }
 .ql-sub { color: var(--muted); font-size: .82rem; }
 .ql-x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .ql-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; display: grid; gap: 16px; align-content: start; }
-.ql-photos { flex: none; height: 220px; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; margin: 0 -14px; padding: 0 14px; scrollbar-width: none; }
-.ql-photos::-webkit-scrollbar { display: none; }
-.ql-ph { position: relative; flex: 0 0 auto; height: 100%; min-width: 120px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--sunk); scroll-snap-align: start; cursor: zoom-in; }
-.ql-ph img { height: 100%; width: auto; max-width: 82vw; object-fit: cover; display: block; -webkit-user-drag: none; }
-.ql-ph.gone img { display: none; }
-.ql-ph.gone::after { content: "Photo no longer on NoBroker"; display: grid; place-items: center; height: 100%; width: 160px; padding: 10px; font-size: .78rem; color: var(--muted); text-align: center; }
-.ql-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: var(--yes); color: #fff; }
-.ql-tag.western { background: #4b5560; }
 .ql-nophoto { padding: 18px; border-radius: 10px; background: var(--sunk); color: var(--muted); text-align: center; font-size: .86rem; }
-.ql-phmeta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .78rem; margin-top: -8px; }
+.ql-car { position: relative; flex: none; height: 270px; margin: -12px -14px 0; background: #14171a; overflow: hidden; }
+.ql-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ql-track::-webkit-scrollbar { display: none; }
+.ql-slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; background: #14171a; scroll-snap-align: center; scroll-snap-stop: always; cursor: zoom-in; }
+.ql-slide .bg { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(18px) brightness(.55); }
+.ql-slide .fg { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }
+.ql-slide.gone img { display: none; }
+.ql-slide.gone::after { content: "Photo no longer on NoBroker"; position: absolute; inset: 0; display: grid; place-items: center; color: #c9ced3; font-size: .82rem; }
+.ql-tag { position: absolute; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--yes); color: #fff; }
+.ql-tag.western { background: #4b5560; }
+.ql-count { position: absolute; right: 10px; top: 10px; padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: .74rem; font-weight: 700; pointer-events: none; }
+.ql-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .45); color: #fff; font-size: 1.35rem; line-height: 1; cursor: pointer; transition: opacity .2s; }
+.ql-arrow.prev { left: 8px; } .ql-arrow.next { right: 8px; }
+.ql-arrow:disabled { opacity: 0; pointer-events: none; }
+.ql-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.ql-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .5); transition: width .2s, background .2s; }
+.ql-dots i.on { width: 18px; background: #fff; }
+.ql-phmeta { color: var(--muted); font-size: .78rem; margin-top: -8px; }
 .ql-sec { display: grid; gap: 8px; }
 .ql-sec h3 { margin: 0; font-family: var(--font-display); font-stretch: 85%; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .ql-sec p { margin: 0; }
@@ -178,7 +187,7 @@ body.noscroll { overflow: hidden; }
 .ql-foot { flex: 0 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
 .ql-foot .btn { justify-content: center; }
 .ql-foot .btn:disabled { opacity: .4; cursor: default; }
-@media (max-width: 420px) { .ql-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ql-photos { height: 200px; } }
+@media (max-width: 420px) { .ql-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ql-car { height: 250px; } }
 .vw { position: fixed; inset: 0; z-index: 60; background: #000; opacity: 0; transition: opacity .2s ease; }
 .vw.open { opacity: 1; }
 .vw-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
@@ -198,7 +207,7 @@ body.noscroll { overflow: hidden; }
 .vw-nav:disabled { opacity: .25; }
 @media (hover: none) { .vw-nav { display: none; } }
 .vw-hint { position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 0, .45); color: rgba(255, 255, 255, .85); font-size: .76rem; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .ql, .ql-in, .vw, .item { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ql, .ql-in, .vw, .item, .ql-dots i, .ql-arrow { transition: none; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
@@ -828,9 +837,14 @@ function fillQL(o) {
   $q('ql-price').innerHTML = `<b class="num">${inr(o.rent)}</b><small>/month${o.maintenance ? ' + ' + inr(o.maintenance) + ' maintenance' : ''}</small>`;
   $q('ql-title').textContent = nameOf(o);
   $q('ql-sub').textContent = [o.bhk, o.sqft ? o.sqft.toLocaleString('en-IN') + ' sq ft' : '', areaTxt(o), 'Floor ' + floorTxt(o)].filter(Boolean).join(' · ');
-  const photos = ph.length
-    ? `<div class="ql-photos" id="ql-photos">${ph.map((p, i) => `<button class="ql-ph" type="button" data-vi="${i}" aria-label="Open photo ${i + 1} of ${ph.length}${p.tag ? ', ' + esc(p.tag) : ''}"><img src="${esc(p.src)}" alt="" ${i > 2 ? 'loading="lazy"' : ''}>${p.tag ? `<span class="ql-tag${/western/i.test(p.tag) ? ' western' : ''}">${esc(p.tag)}</span>` : ''}</button>`).join('')}</div>
-       <div class="ql-phmeta"><span>${ph.length} photo${ph.length > 1 ? 's' : ''} · tap one to enlarge</span><span>Swipe ›</span></div>`
+  const n = ph.length;
+  const photos = n
+    ? `<div class="ql-car" id="ql-car">
+         <div class="ql-track" id="ql-track">${ph.map((p, i) => `<button class="ql-slide" type="button" data-vi="${i}" aria-label="Photo ${i + 1} of ${n}${p.tag ? ', ' + esc(p.tag) : ''}. Tap to see it full screen"><img class="bg" src="${esc(p.src)}" alt="" aria-hidden="true" ${i > 1 ? 'loading="lazy"' : ''}><img class="fg" src="${esc(p.src)}" alt="" ${i > 1 ? 'loading="lazy"' : ''}>${p.tag ? `<span class="ql-tag${/western/i.test(p.tag) ? ' western' : ''}">${esc(p.tag)}</span>` : ''}</button>`).join('')}</div>
+         ${n > 1 ? `<button class="ql-arrow prev" type="button" data-car="-1" aria-label="Previous photo" disabled>‹</button><button class="ql-arrow next" type="button" data-car="1" aria-label="Next photo">›</button>
+         <span class="ql-count" id="ql-count">1 / ${n}</span>${n <= 12 ? `<div class="ql-dots" aria-hidden="true">${ph.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}` : ''}
+       </div>
+       <div class="ql-phmeta">${n > 1 ? `${n} photos · swipe, or tap one to see it full screen` : 'Tap the photo to see it full screen'}</div>`
     : `<div class="ql-nophoto">The owner hasn't added photos to this listing.</div>`;
   const facts = [['Deposit', inr(o.deposit)], ['Maintenance', o.maintenance ? inr(o.maintenance) : 'None listed'], ['Furnishing', o.furnishing || '—'],
     ['Parking', o.parking || '—'], ['Lift · Backup', `${yn(o.lift)} · ${yn(o.power_backup)}`], ['Water', o.water || '—'],
@@ -850,11 +864,21 @@ function fillQL(o) {
         ${o.phone ? `<a class="btn" href="tel:${esc(o.phone)}">Call</a>` : ''}
         <button class="btn" type="button" id="ql-share">Share</button></div>
       <p class="ql-small">${o.source === 'NoBroker' ? 'NoBroker shows the phone number after you log in with your mobile and tap Get Owner Details.' : 'Log in and tap View Number to see the phone number.'}</p></div>`;
-  $q('ql-body').querySelectorAll('.ql-ph img').forEach(img => img.addEventListener('error', () => img.parentNode.classList.add('gone'), { once: true }));
+  $q('ql-body').querySelectorAll('.ql-slide .fg').forEach(img => img.addEventListener('error', () => img.parentNode.classList.add('gone'), { once: true }));
+  const tr = $q('ql-track'); if (tr) tr.addEventListener('scroll', () => { cancelAnimationFrame(QL.raf); QL.raf = requestAnimationFrame(carSync); }, { passive: true });
   const i = shown.findIndex(x => x.key === o.key);
   $q('ql-prev').disabled = i <= 0; $q('ql-next').disabled = i < 0 || i >= shown.length - 1;
   $q('ql-save').textContent = collsWith(o.key).length ? 'Saved · change' : 'Save to collection';
 }
+function carIndex() { const t = $q('ql-track'); return t ? Math.round(t.scrollLeft / Math.max(1, t.clientWidth)) : 0; }
+function carSync() {
+  const t = $q('ql-track'); if (!t) return; const i = carIndex(), n = QL.ph.length;
+  const c = $q('ql-count'); if (c) c.textContent = `${i + 1} / ${n}`;
+  $q('ql-body').querySelectorAll('.ql-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  const pv = $q('ql-body').querySelector('.ql-arrow.prev'), nx = $q('ql-body').querySelector('.ql-arrow.next');
+  if (pv) pv.disabled = i <= 0; if (nx) nx.disabled = i >= n - 1;
+}
+function carGo(i, smooth) { const t = $q('ql-track'); if (t) t.scrollTo({ left: Math.max(0, Math.min(QL.ph.length - 1, i)) * t.clientWidth, behavior: smooth && !REDUCED ? 'smooth' : 'instant' }); }
 function openQL(key) {
   const o = DATA.find(x => x.key === key); if (!o) return;
   QL.key = key; fillQL(o);
@@ -883,6 +907,7 @@ $q('ql-next').addEventListener('click', () => { const i = shown.findIndex(x => x
 $q('ql-save').addEventListener('click', () => { if (QL.key) openSave(QL.key); });
 $q('csheet-close').addEventListener('click', () => { if (QL.key) fillQL(DATA.find(x => x.key === QL.key)); });
 $q('ql-body').addEventListener('click', e => {
+  const ar = e.target.closest('[data-car]'); if (ar) { carGo(carIndex() + +ar.dataset.car, true); return; }
   const ph = e.target.closest('[data-vi]'); if (ph) { openViewer(+ph.dataset.vi); return; }
   const cp = e.target.closest('[data-qlcopy]'); if (cp) { copy(cp.dataset.qlcopy, cp.dataset.what); return; }
   if (e.target.closest('#ql-share')) {
@@ -919,7 +944,7 @@ function openViewer(i) {
   history.pushState({ ql: 2 }, ''); QL.depth = 2;
   setTimeout(() => { $q('vw-hint').hidden = true; }, 2600);
 }
-function closeViewerNow() { const el = $q('vw'); el.classList.remove('open'); el.hidden = true; $q('vw-track').innerHTML = ''; $q('vw-track').classList.remove('locked'); }
+function closeViewerNow() { const el = $q('vw'); if (!el.hidden) carGo(VW.i, false); el.classList.remove('open'); el.hidden = true; $q('vw-track').innerHTML = ''; $q('vw-track').classList.remove('locked'); }
 function unzoom() { vwSlides().forEach(s => s.classList.remove('zoom')); $q('vw-track').classList.remove('locked'); }
 function toggleZoom(slide, x, y) {
   if (slide.classList.contains('zoom')) { unzoom(); return; }
@@ -943,7 +968,7 @@ $q('vw-next').addEventListener('click', () => vwGo(VW.i + 1, true));
 addEventListener('resize', () => { if (!$q('vw').hidden) vwGo(VW.i, false); });
 document.addEventListener('keydown', e => {
   if (!$q('vw').hidden) { if (e.key === 'Escape') back(); else if (e.key === 'ArrowRight') vwGo(Math.min(QL.ph.length - 1, VW.i + 1), true); else if (e.key === 'ArrowLeft') vwGo(Math.max(0, VW.i - 1), true); }
-  else if (!$q('ql').hidden && $q('csheet').hidden && e.key === 'Escape') back();
+  else if (!$q('ql').hidden && $q('csheet').hidden) { if (e.key === 'Escape') back(); else if (e.key === 'ArrowRight') carGo(carIndex() + 1, true); else if (e.key === 'ArrowLeft') carGo(carIndex() - 1, true); }
 });
 
 // long-press (touch or mouse), right-click, or tap the photo
