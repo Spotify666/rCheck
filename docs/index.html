@@ -117,6 +117,8 @@ button, input, select { font: inherit; color: inherit; }
 .st b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; }
 .st.later b, .st.was b { color: var(--ink); } .st.later b::before { background: none; box-shadow: inset 0 0 0 2px var(--accent); } .st.was b::before { background: var(--muted); }
 .st.old b { color: var(--warn); }
+.st.gone b { color: var(--warn); } .st.gone b::before { background: none; box-shadow: inset 0 0 0 2px var(--warn); }
+.st .busy { font-style: normal; } .item.is-gone .thumb, .item.is-gone .price b { opacity: .5; }
 .where .st { display: none; font-size: 0.76rem; white-space: nowrap; flex: 0 0 auto; }
 .list.rows .where { padding-right: 34px; } .list.rows .where .st { display: inline; } .list.rows .item > .st { display: none; }
 .fac { display: flex; flex-wrap: wrap; gap: 0 9px; font-size: 0.79rem; color: var(--muted); }
@@ -292,7 +294,7 @@ body.noscroll { overflow: hidden; }
       <a class="link-btn" id="gh-link" href="report.html" hidden>Full report</a></div>
     <div class="about" id="about" hidden>
       <p class="sub"><b>Tap or long-press a home</b> for a quick look: all photos, the map pin and the steps to get the owner's number. Tap the <b>heart</b> to keep it in your own collections, like "Visit on Saturday". Tap <b>Copy</b> to copy the whole list, or just the homes you tick, as a message or for a spreadsheet.</p>
-      <p class="sub"><b>Available</b> means the owner's listing was still open at the time shown on the home, and the date is the owner's move-in date. An owner may have rented it out and not closed the listing yet, so call before you go.</p>
+      <p class="sub"><b>Available</b> means the owner's listing was still open at the time shown on the home, and the date is the owner's move-in date. <span id="live-note" hidden>Homes on your screen are checked with NoBroker again as you look at them. </span>An owner may have rented it out and not closed the listing yet, so call before you go.</p>
       <p class="sub"><b>Owner's number:</b> NoBroker and SquareYards show it only after you log in with your mobile, so it can't be shown here. <b>Get number</b> opens the listing, where you can ask for it.</p>
       <p class="sub">Homes come from NoBroker and SquareYards, and only ones posted or re-posted in the last 14 days are shown. Areas are the owner's stated locality, checked against the map pin. Indian-toilet and look ratings are from my review of the photos.</p>
       <p class="sub" id="aged"></p>
@@ -426,19 +428,20 @@ const clock = iso => { const h = +iso.slice(11, 13); return `${h % 12 || 12}:${i
 // Is it available? "seen" is when the owner's listing was last opened and found open; "avail" is the owner's move-in date.
 const later = o => !!o.avail && Date.parse(o.avail + 'T00:00:00+05:30') > Date.now();
 function avail(o) {
+  if (o.gone) return { cls: 'gone', main: o.gone === 'rented' ? 'Rented out' : 'Listing closed', sub: `checked ${daysAgo(o.seen) ? dayMon(o.seen) : 'today ' + clock(o.seen)}`, short: o.gone === 'rented' ? 'Rented out' : 'Closed' };
   const n = daysAgo(o.seen), l = later(o), from = l ? ` from ${dayMon(o.avail)}` : o.avail ? ' now' : '';
   return n ? { cls: n > 3 ? 'old' : 'was', main: `Was open ${dayMon(o.seen)}`, sub: from ? `move in${from}` : 'ask for the move-in date', short: `Open ${dayMon(o.seen)}` }
-    : { cls: l ? 'later' : 'now', main: `Available${from}`, sub: `checked today ${clock(o.seen)}`, short: l ? `From ${dayMon(o.avail)}` : 'Available' };
+    : { cls: l ? 'later' : 'now', main: `Available${from}`, sub: `checked today ${clock(o.seen)}` + (o.newRent ? ` · rent now ${inr(o.newRent)}` : ''), short: l ? `From ${dayMon(o.avail)}` : 'Available' };
 }
 const HIDDEN_OLD = DATA.filter(o => ageOf(o) > MAX_AGE).length;
 for (let i = DATA.length - 1; i >= 0; i--) if (ageOf(DATA[i]) > MAX_AGE) DATA.splice(i, 1);
-(() => {
+function drawFresh() {
   const n = Math.max(0, Math.floor((Date.now() - Date.parse(CHECKED + 'T00:00:00+05:30')) / 864e5));
   const el = document.getElementById('fresh'), ago = n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
-  el.textContent = n ? `Checked ${ago}, 25 Dec · last ${MAX_AGE} days` + (n > 3 ? ' · ask Claude to refresh' : '') : `All open today 12:28 pm · last ${MAX_AGE} days`;
+  el.textContent = n ? `Checked ${ago}, 25 Dec · last ${MAX_AGE} days` + (n > 3 ? ' · ask Claude to refresh' : '') : DATA.some(o => o.gone) ? `Checked today · ${DATA.filter(o => o.gone).length} now taken · last ${MAX_AGE} days` : `All open today 12:28 pm · last ${MAX_AGE} days`;
   el.classList.toggle('stale', n > 3);
   document.getElementById('aged').textContent = HIDDEN_OLD ? `${HIDDEN_OLD} homes have passed ${MAX_AGE} days since then and are hidden.` : '';
-})();
+}
 const KEYS = new Set(DATA.map(o => o.key));
 const AREAS = ['Himayatnagar', 'Narayanguda', 'Chikkadpally / RTC X Roads', 'Ashok Nagar', 'VST / Ram Nagar', 'Shivam Road', 'DD Colony', 'Kachiguda', 'Barkatpura', 'Gaganmahal', 'Liberty', 'Next door'];
 const RENTS = [[0, 'Any'], [20000, '≤ ₹20k'], [30000, '≤ ₹30k'], [40000, '≤ ₹40k'], [50000, '≤ ₹50k']];
@@ -675,7 +678,7 @@ function filtered() {
     if (coll && !coll.items.includes(o.key)) return false;
     if (S.must.includes('indian') && !o.indian_toilet.startsWith('Yes')) return false;
     if (S.must.includes('short') && !o.tier) return false;
-    if (S.must.includes('avail') && (later(o) || !o.avail)) return false;
+    if (S.must.includes('avail') && (later(o) || !o.avail || o.gone)) return false;
     if (S.must.includes('new') && !o.isnew) return false;
     if (S.must.includes('family') && !familyOk(o)) return false;
     if (S.must.includes('photos') && !o.photo_count) return false;
@@ -698,7 +701,7 @@ function filtered() {
     new: (a, b) => (ageDays(a) ?? 9999) - (ageDays(b) ?? 9999),
     big: (a, b) => (b.sqft || 0) - (a.sqft || 0)
   }[S.sort];
-  return rows.sort(by);
+  return rows.sort((a, b) => (!!a.gone - !!b.gone) || by(a, b));   // homes found taken go last
 }
 
 // a facility: ticked when the listing has it, "No ..." when it lacks it, left out when it isn't stated
@@ -732,7 +735,7 @@ function item(o) {
   ];
   const gallery = (o.gallery || []).length ? `<div class="strip">${o.gallery.map((s, i) => `<img src="${s}" alt="${esc(o.gallery_tags[i] || 'Photo')}" loading="lazy">`).join('')}</div>` : '';
   const st = avail(o), k = esc(o.key), np = (o.ph || []).length || (o.gallery || []).length;
-  return `<article class="item${picked.has(o.key) ? ' picked' : ''}" data-k="${k}">
+  return `<article class="item${picked.has(o.key) ? ' picked' : ''}${o.gone ? ' is-gone' : ''}" data-k="${k}">
     <button class="heart${inC.length ? ' saved' : ''}" type="button" data-save="${k}" aria-label="${inC.length ? 'Saved. Change collections' : 'Save to a collection'}"><svg class="ico" style="width:22px;height:22px"><use href="#i-heart"/></svg></button>
     <div class="row1">
       <button class="thumb-btn" type="button" data-ql="${k}" aria-label="Quick look: photos, map pin and contact">${o.thumb ? `<img class="thumb" src="${o.thumb}" alt="" loading="lazy">` : '<div class="nothumb">No photo</div>'}${np ? `<span class="pc">📷 ${np}</span>` : ''}</button>
@@ -766,6 +769,58 @@ function item(o) {
   </article>`;
 }
 
+// ---- live check: on the Vercel site, ask NoBroker (through /api/open) about the homes on screen ----
+const Live = {
+  on: /(^|\.)vercel\.app$/.test(location.hostname), KEY: 'rent-finder-live', AGE: 15 * 60e3,
+  tried: new Map(), flying: new Set(), want: new Set(), busy: false, timer: 0, eye: null,
+  load() {   // what earlier checks on this phone found, if newer than the page's own check
+    let v = {}; try { v = JSON.parse(localStorage.getItem(this.KEY) || '{}') || {}; } catch (e) {}
+    for (const o of DATA) if (v[o.key] && v[o.key].seen > o.seen) this.apply(o, v[o.key]);
+  },
+  store() { try { localStorage.setItem(this.KEY, JSON.stringify(Object.fromEntries(DATA.filter(o => o.live).map(o => [o.key, o.live])))); } catch (e) {} },
+  apply(o, r) {
+    o.live = r; o.seen = r.seen; if (r.avail) o.avail = r.avail;
+    o.gone = r.open ? '' : r.why || 'closed'; o.newRent = r.open && r.rent && r.rent !== o.rent ? r.rent : 0;
+  },
+  can(k) { const o = DATA.find(x => x.key === k); return this.on && o && o.source === 'NoBroker' && Date.now() - Math.max(this.tried.get(k) || 0, Date.parse(o.seen + ':00+05:30')) > this.AGE; },
+  watch() {   // called after every redraw
+    if (!this.on || !window.IntersectionObserver) return;
+    if (this.eye) this.eye.disconnect();
+    this.eye = new IntersectionObserver(es => { for (const e of es) { const k = e.target.dataset.k; if (e.isIntersecting && this.can(k)) this.want.add(k); else this.want.delete(k); }
+      clearTimeout(this.timer); this.timer = setTimeout(() => this.next(), 700); });
+    document.querySelectorAll('#list .item').forEach(el => this.eye.observe(el));
+  },
+  async next() {   // one request at a time, up to 8 homes each
+    if (this.busy || document.visibilityState !== 'visible') return;
+    const ks = [...this.want].slice(0, 8); if (!ks.length) return;
+    this.busy = true; ks.forEach(k => this.want.delete(k)); await this.ask(ks); this.busy = false;
+    if (this.want.size) this.next();
+  },
+  async ask(ks) {
+    ks.forEach(k => { this.tried.set(k, Date.now()); this.flying.add(k); });
+    let homes = {};
+    try { const res = await fetch('api/open?ids=' + ks.join(','), { signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined }); if (res.ok) homes = (await res.json()).homes || {}; } catch (e) {}
+    for (const k of ks) { const o = DATA.find(x => x.key === k); this.flying.delete(k); if (homes[k]) this.apply(o, homes[k]); else this.tried.set(k, Date.now() - this.AGE + 120e3);   // no answer: may ask again in 2 minutes
+      this.show(o); this.popup(o, homes[k] ? '' : `${avail(o).sub} · couldn't check NoBroker just now`); }
+    this.store(); drawFresh();
+  },
+  popup(o, extra) {   // the same line in the quick look, if this home is open there
+    const el = QL.key === o.key && document.getElementById('ql-st'); if (!el) return;
+    const a = avail(o); el.className = 'st ' + a.cls; el.innerHTML = `<b>${a.main}</b> · ${extra || a.sub}`;
+  },
+  show(o) {   // update the home in place, so nothing jumps while it is being read
+    const el = document.querySelector(`#list .item[data-k="${CSS.escape(o.key)}"]`); if (!el) return;
+    const a = avail(o), big = el.querySelector(':scope > .st'), small = el.querySelector('.where .st');
+    el.classList.toggle('is-gone', !!o.gone); big.className = small.className = 'st ' + a.cls;
+    big.innerHTML = `<b>${a.main}</b> · ${a.sub}`; small.innerHTML = `<b>${a.short}</b>`;
+  },
+  look(o) {   // a quick look was opened
+    if (this.flying.has(o.key)) this.popup(o, 'checking NoBroker now…');
+    else if (this.can(o.key)) { this.want.delete(o.key); this.popup(o, 'checking NoBroker now…'); this.ask([o.key]); }
+  }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Live.watch(); });
+
 let shown = [];
 function render() {
   save();
@@ -793,6 +848,7 @@ function render() {
   L.innerHTML = shown.length ? shown.map(item).join('')
     : `<div class="empty">${coll && !liveCount(coll) ? 'This collection is empty. Tap the heart on a home to add it here.' : nextHidden ? `None in your areas, but ${homes(nextHidden)} next door. Tap "+ ${nextHidden} next door" above to see ${nextHidden === 1 ? 'it' : 'them'}.` : 'No homes match. Remove a filter or tap Reset filters.'}</div>`;
   drawBar();
+  Live.watch();
 }
 function drawBar() {
   document.getElementById('fmt-msg').setAttribute('aria-pressed', S.fmt === 'msg');
@@ -965,6 +1021,7 @@ document.getElementById('sync-join-btn').addEventListener('click', async () => {
   if (await startSync(code)) toast('Synced with your other device');
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshFromCloud(); });
+Live.load(); drawFresh();
 render();
 initCloud();
 if (CAN_SYNC) {
@@ -975,6 +1032,7 @@ if (CAN_SYNC) {
 }
 drawSync();
 if (/(^|\.)(github\.io|vercel\.app)$/.test(location.hostname)) document.getElementById('gh-link').hidden = false;
+document.getElementById('live-note').hidden = !Live.on;
 
 // ---- quick look: long-press a listing (or tap its photo) to see photos, map pin and contact without leaving ----
 const IMG = 'https://images.nobroker.in/images/';
@@ -1051,7 +1109,7 @@ function carSync() {
 function carGo(i, smooth) { const t = $q('ql-track'); if (t) t.scrollTo({ left: Math.max(0, Math.min(QL.ph.length - 1, i)) * t.clientWidth, behavior: smooth && !REDUCED ? 'smooth' : 'instant' }); }
 function openQL(key) {
   const o = DATA.find(x => x.key === key); if (!o) return;
-  QL.key = key; fillQL(o);
+  QL.key = key; fillQL(o); Live.look(o);
   const el = $q('ql'); $q('ql-body').scrollTop = 0;
   if (el.hidden) {
     el.hidden = false; document.body.classList.add('noscroll');
