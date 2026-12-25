@@ -4,11 +4,13 @@
 
 - `docs/report.html`: the detailed shortlist page (open it in a browser). It covers listings whose photos show an Indian-style toilet, clean listings to ask about, the full filterable list, and a checklist for the visit.
 - `docs/index.html`: a compact, phone-friendly version that opens on the homes: four summary tiles (top picks, Indian toilet, up to ₹20k, new), search and areas, cards or a short list, with the other filters (including a posted-date range) folded behind Filters, copying (as a message or spreadsheet rows) behind Copy, and saved collections behind the heart. Tap or long-press a home for a quick look: every photo in a full-screen, zoomable viewer, the main facts, the map pin with directions, and the owner contact link. Photos load from NoBroker. Collections stay in the browser; turning on sync (Manage → Turn on sync) gives a private link that keeps them the same on other phones and browsers, stored in Supabase.
-- `listings.csv`: all 224 listings with rent, deposit, size, floor, water, lift, power backup, owner name, link, whether an Indian-style toilet appears in the photos, and a condition note.
+- `listings.csv`: all 224 listings with rent, deposit, size, floor, water, lift, power backup, move-in date, when the listing was last checked open, link, whether an Indian-style toilet appears in the photos, and a condition note.
 
 The site is hosted on Vercel at https://rcheck-cyan.vercel.app (project `rcheck`, root directory `docs`, no build step); every push to this branch redeploys it. The same `docs` folder also works with GitHub Pages (Settings → Pages, deploy from this branch's `/docs` folder).
 
-Phone numbers are not included: both sites show them only to logged-in users ("Get Owner Details" on NoBroker, "View Number" on SquareYards).
+Every home shows whether it was still open the last time its listing was opened, with the time, and the owner's move-in date. That line changes from "Available now" to "Was open 25 Dec" from the next day, because the pages can't check NoBroker by themselves.
+
+Owner names and phone numbers are not included: both sites show them only to logged-in users (on a phone, NoBroker's red "Contact" button and then "Get Owner Details"; "View Number" on SquareYards). "Get number" on each home opens its listing.
 
 ## Collection sync
 
